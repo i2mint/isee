@@ -2,7 +2,6 @@
 
 > Python continuous integration (CI) support tools.
 
-
 ## Pages in this subsection
 
 - [isee](isee.html.md): Tools for CI

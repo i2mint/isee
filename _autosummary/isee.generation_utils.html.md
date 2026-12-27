@@ -16,7 +16,7 @@ CI uses.
 |----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
 | [`get_new_version`](#isee.generation_utils.get_new_version)(\*[, work_tree, ...]) | Get the latest version from git tags and determine the new version based on the commit message. |
 
-### isee.generation_utils.gen_semver(, dir_path=None, version_patch_prefix='', output_mode='auto')
+### isee.generation_utils.gen_semver(`*`, dir_path=None, version_patch_prefix='', output_mode='auto')
 
 Generate a new semantic version based on git commit messages and tags.
 

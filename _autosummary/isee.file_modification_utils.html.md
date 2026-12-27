@@ -20,7 +20,7 @@ Functions:
 | [`update_setup_cfg`](#isee.file_modification_utils.update_setup_cfg)(\*[, file_path, version, ...]) | Update the version in setup.cfg file.      |
 | `update_setup_py`(\*[, project_dir, version])                                                    |                                            |
 
-### isee.file_modification_utils.update_pyproject_toml(, file_path=None, version=None, pkg_dir='.')
+### isee.file_modification_utils.update_pyproject_toml(`*`, file_path=None, version=None, pkg_dir='.')
 
 Update the version in pyproject.toml file.
 
@@ -29,7 +29,7 @@ Update the version in pyproject.toml file.
   * **version** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The version to set. If None, tries to get it from the VERSION environment variable.
   * **pkg_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Directory containing the package config files (default: current directory)
 
-### isee.file_modification_utils.update_setup_cfg(, file_path=None, version=None, pkg_dir='.')
+### isee.file_modification_utils.update_setup_cfg(`*`, file_path=None, version=None, pkg_dir='.')
 
 Update the version in setup.cfg file.
 

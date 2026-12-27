@@ -42,7 +42,7 @@ python -m isee.local_cli -q
 | [`run_ci`](#isee.local_cli.run_ci)(\*[, job, matrix, dry_run, ...])          | Run CI workflow locally using act.                                             |
 | [`run_workflow_locally`](#isee.local_cli.run_workflow_locally)([workflow_path, bind, ...]) | Run a GitHub Actions workflow locally using act.                               |
 
-### isee.local_cli.check_dependencies(, verbose=True)
+### isee.local_cli.check_dependencies(`*`, verbose=True)
 
 Check if act and Docker are available and provide setup instructions if not.
 
@@ -61,7 +61,7 @@ True
 
 CLI entry point for running CI locally.
 
-### isee.local_cli.run_ci(, job=None, matrix=None, dry_run=False, workflow_file='.github/workflows/ci.yml', verbose=True, bind=False, container_arch=None)
+### isee.local_cli.run_ci(`*`, job=None, matrix=None, dry_run=False, workflow_file='.github/workflows/ci.yml', verbose=True, bind=False, container_arch=None)
 
 Run CI workflow locally using act.
 
@@ -87,7 +87,7 @@ Run CI workflow locally using act.
 >>> # run_ci(dry_run=True)  # See what would run
 ```
 
-### isee.local_cli.run_workflow_locally(workflow_path=None, , bind=False, keep_container=False, container_architecture=None)
+### isee.local_cli.run_workflow_locally(workflow_path=None, `*`, bind=False, keep_container=False, container_architecture=None)
 
 Run a GitHub Actions workflow locally using act.
 

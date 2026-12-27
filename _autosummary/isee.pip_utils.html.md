@@ -42,21 +42,21 @@ Functions:
 as `_update_file`’s explicit encoding: otherwise a non-ASCII byte crashes the
 read under a C/POSIX locale, or (e.g. U+0141 in cp1252) on a Windows runner.
 
-### isee.pip_utils.extras_require(name='testing', , project_dir=None)
+### isee.pip_utils.extras_require(name='testing', `*`, project_dir=None)
 
 Return a list of packages for the given extras_require key (e.g. ‘testing’).
 
 If setup.cfg or the section/key is missing return an empty list instead of
 raising so callers can safely act on the result.
 
-### isee.pip_utils.install_extras(name='testing', , project_dir=None)
+### isee.pip_utils.install_extras(name='testing', `*`, project_dir=None)
 
 Install packages listed under extras_require[name] in setup.cfg.
 
 This is a convenience wrapper used by CI when present. If no packages are
 found the function prints a message and does nothing.
 
-### isee.pip_utils.install_requires(, project_dir=None)
+### isee.pip_utils.install_requires(`*`, project_dir=None)
 
 Install the project’s runtime dependencies.
 
@@ -70,7 +70,7 @@ otherwise `setup.cfg` `[options] install_requires`.
 Prefer [`resolve_install_requires()`](#isee.pip_utils.resolve_install_requires) / [`resolve_tests_require()`](#isee.pip_utils.resolve_tests_require),
 which also understand `pyproject.toml`.
 
-### isee.pip_utils.resolve_install_requires(, project_dir=None)
+### isee.pip_utils.resolve_install_requires(`*`, project_dir=None)
 
 Return the project’s runtime dependencies as a list of requirement strings.
 
@@ -78,7 +78,7 @@ Reads `[project].dependencies` from `pyproject.toml` when present,
 otherwise `[options] install_requires` from `setup.cfg`. Raises a
 `RuntimeError` only when neither metadata file exists.
 
-### isee.pip_utils.resolve_tests_require(, project_dir=None, test_extras=('testing', 'test', 'tests', 'dev'))
+### isee.pip_utils.resolve_tests_require(`*`, project_dir=None, test_extras=('testing', 'test', 'tests', 'dev'))
 
 Return the project’s test dependencies as a list of requirement strings.
 
@@ -87,7 +87,7 @@ of `test_extras` that is present) when a `[project]` table exists,
 otherwise `[options] tests_require` from `setup.cfg`. Raises a
 `RuntimeError` only when neither metadata file exists.
 
-### isee.pip_utils.tests_require(, project_dir=None, test_extras=('testing', 'test', 'tests', 'dev'))
+### isee.pip_utils.tests_require(`*`, project_dir=None, test_extras=('testing', 'test', 'tests', 'dev'))
 
 Install the project’s test dependencies.
 
