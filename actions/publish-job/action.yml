@@ -1,5 +1,5 @@
 name: "Publish"
-description: "Publish"
+description: "Publish (from a repository that is not public, only when its pyproject.toml says enabled = true under [tool.wads.ci.publish])"
 inputs:
   python-version:
     description: "Python version"
@@ -84,6 +84,11 @@ runs:
         python -m pip install --upgrade build
         python -m build --sdist
       shell: bash
+
+    # Passes in a public repository, or when pyproject.toml says `enabled = true` under
+    # [tool.wads.ci.publish]: a release on PyPI can be read by anybody.
+    - name: Public repository, or a release on purpose
+      uses: i2mint/wads/actions/may-release@master
 
     - name: Publish
       env:

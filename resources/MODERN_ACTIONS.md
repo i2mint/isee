@@ -123,6 +123,8 @@ PEP 517-compliant package building.
 ### 7. pypi-upload
 Reliable PyPI publishing.
 
+A release on PyPI can be read by anybody, so in a repository that is not public this action, `publish` and `publish-job` upload only when the `pyproject.toml` at its root says `enabled = true` under `[tool.wads.ci.publish]`. That holds for an upload to another index (`repository-url`) too.
+
 **Features:**
 - Token authentication support
 - Test PyPI support
