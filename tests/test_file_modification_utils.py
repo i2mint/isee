@@ -74,14 +74,14 @@ def test_version_bump_survives_a_non_utf8_locale(tmp_path):
 
     result = _bump_in_ascii_locale(tmp_path, "9.9.9")
 
-    assert result.returncode == 0, (
-        f"version bump failed under an ASCII locale:\n{result.stderr}"
-    )
+    assert (
+        result.returncode == 0
+    ), f"version bump failed under an ASCII locale:\n{result.stderr}"
     updated = pyproject.read_text(encoding="utf-8")
     assert 'version = "9.9.9"' in updated
-    assert NON_ASCII_DESCRIPTION in updated, (
-        "non-ASCII text was corrupted by the round trip"
-    )
+    assert (
+        NON_ASCII_DESCRIPTION in updated
+    ), "non-ASCII text was corrupted by the round trip"
 
 
 def test_version_bump_preserves_non_ascii_bytes(tmp_path):
