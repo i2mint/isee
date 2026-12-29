@@ -27,6 +27,8 @@ def tag_repo(tag: str, *, git_dir: str = "."):
 def _commit_of(ref: str, git_dir: str):
     """The commit ``ref`` points to, or None when there is no such ref."""
     try:
-        return git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", work_tree=git_dir)
+        return git(
+            "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", work_tree=git_dir
+        )
     except subprocess.CalledProcessError:
         return None
