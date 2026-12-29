@@ -366,17 +366,67 @@
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No pyproject.toml found in </span><span class="si">{</span><span class="n">pkg_dir</span><span class="si">}</span><span class="s2">, skipping update"</span><span class="p">)</span>
         <span class="k">return</span>
 
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">pyproject_path</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">bom</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\ufeff</span><span class="s2">"</span> <span class="k">if</span> <span class="n">content</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\ufeff</span><span class="s2">"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>  <span class="c1"># kept as it was</span>
+    <span class="n">content</span> <span class="o">=</span> <span class="n">content</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">bom</span><span class="p">)</span> <span class="p">:]</span>
+    <span class="n">project</span> <span class="o">=</span> <span class="n">_toml_loads</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">pyproject_path</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"project"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">project</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pyproject.toml of </span><span class="si">{</span><span class="n">pkg_dir</span><span class="si">}</span><span class="s2"> has no [project] table: left unchanged"</span><span class="p">)</span>
+        <span class="k">return</span>
+    <span class="k">if</span> <span class="s2">"version"</span> <span class="ow">in</span> <span class="n">project</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dynamic"</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"pyproject.toml of </span><span class="si">{</span><span class="n">pkg_dir</span><span class="si">}</span><span class="s2"> has a dynamic version: left unchanged"</span><span class="p">)</span>
+        <span class="k">return</span>
+
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Updating pyproject.toml version to </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="n">pkg_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-    <span class="c1"># Update version in [project] section</span>
-    <span class="n">_update_file</span><span class="p">(</span>
-        <span class="n">pyproject_path</span><span class="p">,</span>
-        <span class="sa">r</span><span class="s1">'(\[project\][\s\S]*?version\s*=\s*")[^"]*(")'</span><span class="p">,</span>
-        <span class="sa">rf</span><span class="s2">"\g&lt;1&gt;</span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">\g&lt;2&gt;"</span><span class="p">,</span>
-    <span class="p">)</span>
-
+    <span class="n">content_new</span> <span class="o">=</span> <span class="n">_set_project_version</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">version</span><span class="p">)</span>
+    <span class="n">written</span> <span class="o">=</span> <span class="n">_toml_loads</span><span class="p">(</span>
+        <span class="n">content_new</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pyproject_path</span><span class="si">}</span><span class="s2"> with version </span><span class="si">{</span><span class="n">version</span><span class="si">!r}</span><span class="s2">"</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"project"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="k">if</span> <span class="n">written</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"version"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">version</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s1">'Could not find the version line of [project] in "</span><span class="si">{</span><span class="n">pyproject_path</span><span class="si">}</span><span class="s1">": '</span>
+            <span class="s2">"expected a line 'version = </span><span class="se">\"</span><span class="s2">X</span><span class="se">\"</span><span class="s2">' in the [project] table, "</span>
+            <span class="s2">"before any line that starts with '['; edit it by hand"</span>
+        <span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">pyproject_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">bom</span> <span class="o">+</span> <span class="n">content_new</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Successfully updated pyproject.toml version to </span><span class="si">{</span><span class="n">version</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
+
+
+<span class="c1">#: The ``version`` line of the ``[project]`` table: from the ``[project]`` header,</span>
+<span class="c1">#: line by line up to the next table header, a line whose key is ``version``,</span>
+<span class="c1">#: with its value in double or single quotes.</span>
+<span class="n">_PROJECT_VERSION_LINE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"(^[ \t]*\[project\][ \t]*(?:#[^\n]*)?\n"</span>
+    <span class="sa">r</span><span class="s2">"(?:(?![ \t]*\[)[^\n]*\n)*?"</span>
+    <span class="sa">r</span><span class="s2">"[ \t]*version[ \t]*=[ \t]*)"</span>
+    <span class="sa">r</span><span class="s2">"([</span><span class="se">\"</span><span class="s2">'])[^</span><span class="se">\"</span><span class="s2">'\n]*\2"</span><span class="p">,</span>
+    <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">M</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_set_project_version</span><span class="p">(</span><span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">version</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``content`` with the value of the ``version`` line of ``[project]`` replaced.</span>
+
+<span class="sd">    The rest of the text (comments, layout, quotes) is kept as it is.</span>
+<span class="sd">    """</span>
+    <span class="c1"># `repl` is a function so that a backslash in `version` is taken as text</span>
+    <span class="k">return</span> <span class="n">_PROJECT_VERSION_LINE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span>
+        <span class="k">lambda</span> <span class="n">m</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="si">}{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}{</span><span class="n">version</span><span class="si">}{</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">content</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_toml_loads</span><span class="p">(</span><span class="n">content</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
+    <span class="k">except</span> <span class="ne">ModuleNotFoundError</span><span class="p">:</span>  <span class="c1"># Python &lt; 3.11</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">tomli</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tomllib</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">tomllib</span><span class="o">.</span><span class="n">TOMLDecodeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> is not valid TOML: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update_setup_py</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">project_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -435,7 +485,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=c7da5180"></script>
+</div><script src="../../_static/documentation_options.js?v=65ada0c7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-29T18:58:39Z",
+  "built_at": "2026-12-29T19:01:31Z",
   "package": {
     "name": "isee",
-    "version": "0.2.87",
+    "version": "0.2.88",
     "display_name": "isee",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "819929ba059761e35dc5a0d5bd788c4689fc2051",
-    "short_commit": "819929b",
+    "commit": "8fac4305f286da756f8b23a1977ba0dc7202b1be",
+    "short_commit": "8fac430",
     "branch": "master",
     "tags": [
-      "0.2.87"
+      "0.2.88"
     ],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/isee",
-    "commit_url": "https://github.com/i2mint/isee/commit/819929ba059761e35dc5a0d5bd788c4689fc2051",
+    "commit_url": "https://github.com/i2mint/isee/commit/8fac4305f286da756f8b23a1977ba0dc7202b1be",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/isee",
-    "sha": "ac946de5d919973ae34a791d446d350c5a7a5536",
+    "sha": "e38e077f359a9607bcbc3ca9642c80d8114ba0a1",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52590990667",
-    "run_url": "https://github.com/i2mint/isee/actions/runs/52590990667",
+    "run_id": "52591514634",
+    "run_url": "https://github.com/i2mint/isee/actions/runs/52591514634",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.2.87",
+    "latest": "0.2.88",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/isee && cd isee\ngit checkout 819929ba059761e35dc5a0d5bd788c4689fc2051\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/isee && cd isee\ngit checkout 8fac4305f286da756f8b23a1977ba0dc7202b1be\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
