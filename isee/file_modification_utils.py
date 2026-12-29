@@ -113,16 +113,41 @@ def update_pyproject_toml(
         print(f"No pyproject.toml found in {pkg_dir}, skipping update")
         return
 
-    print(f"Updating pyproject.toml version to {version} in {pkg_dir}")
+    with open(pyproject_path, encoding="utf-8") as f:
+        content = f.read()
+    if _project_version_is_dynamic(content):
+        print(f"pyproject.toml of {pkg_dir} has a dynamic version: left unchanged")
+        return
 
-    # Update version in [project] section
+    print(f"Updating pyproject.toml version to {version} in {pkg_dir}")
+    # `replace` is a function so that a backslash in `version` is taken as text
     _update_file(
         pyproject_path,
-        r'(\[project\][\s\S]*?version\s*=\s*")[^"]*(")',
-        rf"\g<1>{version}\g<2>",
+        _PROJECT_VERSION_LINE,
+        lambda m: f"{m.group(1)}{m.group(2)}{version}{m.group(2)}",
+        content_must_be_matched=True,
     )
-
     print(f"Successfully updated pyproject.toml version to {version}")
+
+
+#: The ``version`` line of the ``[project]`` table: from the ``[project]`` header,
+#: line by line up to the next table header, a line whose key is ``version``,
+#: with its value in double or single quotes.
+_PROJECT_VERSION_LINE = (
+    r"(^[ \t]*\[project\][ \t]*(?:#[^\n]*)?\n"
+    r"(?:(?![ \t]*\[)[^\n]*\n)*?"
+    r"[ \t]*version[ \t]*=[ \t]*)"
+    r"([\"'])[^\"'\n]*\2"
+)
+
+
+def _project_version_is_dynamic(content: str) -> bool:
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python < 3.11
+        import tomli as tomllib
+    project = tomllib.loads(content).get("project", {})
+    return "version" in project.get("dynamic", [])
 
 
 def update_setup_py(*, project_dir=None, version=None):
@@ -137,7 +162,9 @@ def _get_setup_filepath(filename, project_dir):
     return os.path.join(project_dir, filename)
 
 
-def _update_file(path, pattern, replace, content_must_change=False):
+def _update_file(
+    path, pattern, replace, content_must_change=False, *, content_must_be_matched=False
+):
     # UTF-8 explicitly: the files edited here (pyproject.toml, setup.cfg,
     # Chart.yaml) are UTF-8 by their own specs, so the locale default only gets
     # to decide whether a non-ASCII project file crashes the version bump
@@ -145,7 +172,11 @@ def _update_file(path, pattern, replace, content_must_change=False):
     # alone -- the `version\s=\s.+` patterns would eat a trailing \r without it.
     with open(path, "r+", encoding="utf-8") as file:
         content = file.read()
-        content_new = re.sub(pattern, replace, content, flags=re.M)
+        content_new, n_matches = re.subn(pattern, replace, content, flags=re.M)
+        if n_matches == 0 and content_must_be_matched:
+            raise RuntimeError(
+                f'Found nothing to update in "{path}" (pattern {pattern!r})'
+            )
         if content_new == content and content_must_change:
             raise RuntimeError(
                 f'File content unchanged. Failed to update file "{path}"!'
