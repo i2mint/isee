@@ -115,6 +115,8 @@ def update_pyproject_toml(
 
     with open(pyproject_path, encoding="utf-8") as f:
         content = f.read()
+    bom = "\ufeff" if content.startswith("\ufeff") else ""  # kept as it was
+    content = content[len(bom) :]
     project = _toml_loads(content, pyproject_path).get("project")
     if project is None:
         print(f"pyproject.toml of {pkg_dir} has no [project] table: left unchanged")
@@ -125,13 +127,17 @@ def update_pyproject_toml(
 
     print(f"Updating pyproject.toml version to {version} in {pkg_dir}")
     content_new = _set_project_version(content, version)
-    written = _toml_loads(content_new, pyproject_path).get("project", {})
+    written = _toml_loads(
+        content_new, f"{pyproject_path} with version {version!r}"
+    ).get("project", {})
     if written.get("version") != version:
         raise RuntimeError(
-            f'Could not find the version line of [project] in "{pyproject_path}"'
+            f'Could not find the version line of [project] in "{pyproject_path}": '
+            "expected a line 'version = \"X\"' in the [project] table, "
+            "before any line that starts with '['; edit it by hand"
         )
     with open(pyproject_path, "w", encoding="utf-8") as f:
-        f.write(content_new)
+        f.write(bom + content_new)
     print(f"Successfully updated pyproject.toml version to {version}")
 
 
@@ -164,9 +170,9 @@ def _toml_loads(content: str, path: str) -> dict:
     except ModuleNotFoundError:  # Python < 3.11
         import tomli as tomllib
     try:
-        return tomllib.loads(content.lstrip("\ufeff"))
+        return tomllib.loads(content)
     except tomllib.TOMLDecodeError as e:
-        raise RuntimeError(f'"{path}" is not valid TOML: {e}') from e
+        raise RuntimeError(f"{path} is not valid TOML: {e}") from e
 
 
 def update_setup_py(*, project_dir=None, version=None):

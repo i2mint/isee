@@ -1,7 +1,7 @@
 """Tests for :mod:`isee.file_modification_utils`.
 
-The one thing worth pinning here is the *encoding* the single write path
-(``_update_file``) uses. Every version bump in the fleet goes through it, via
+The one thing worth pinning here is the *encoding* the write paths
+(``update_pyproject_toml`` and ``_update_file``) use. Every version bump in the fleet goes through them, via
 ``actions/bump-version-number`` and ``actions/version-bump``, and the files it
 edits -- ``pyproject.toml``, ``setup.cfg``, ``Chart.yaml`` -- are UTF-8 by their
 own specs. Reading them with the *locale* default instead crashes on any
@@ -63,7 +63,7 @@ def _bump_in_ascii_locale(pkg_dir, version):
     reason="LC_ALL/LANG do not select the ANSI codepage that Windows would use",
 )
 def test_version_bump_survives_a_non_utf8_locale(tmp_path):
-    """MUTATION: drop ``encoding="utf-8"`` from ``_update_file``'s ``open()``.
+    """MUTATION: drop ``encoding="utf-8"`` from ``update_pyproject_toml``'s ``open()``.
 
     Without it the read blows up with ``UnicodeDecodeError: 'ascii' codec can't
     decode byte 0xc3`` before any substitution happens, so the bump fails and
@@ -74,14 +74,14 @@ def test_version_bump_survives_a_non_utf8_locale(tmp_path):
 
     result = _bump_in_ascii_locale(tmp_path, "9.9.9")
 
-    assert (
-        result.returncode == 0
-    ), f"version bump failed under an ASCII locale:\n{result.stderr}"
+    assert result.returncode == 0, (
+        f"version bump failed under an ASCII locale:\n{result.stderr}"
+    )
     updated = pyproject.read_text(encoding="utf-8")
     assert 'version = "9.9.9"' in updated
-    assert (
-        NON_ASCII_DESCRIPTION in updated
-    ), "non-ASCII text was corrupted by the round trip"
+    assert NON_ASCII_DESCRIPTION in updated, (
+        "non-ASCII text was corrupted by the round trip"
+    )
 
 
 def test_version_bump_preserves_non_ascii_bytes(tmp_path):
@@ -142,3 +142,33 @@ def test_setup_cfg_reads_survive_a_non_utf8_locale(tmp_path):
     assert result.returncode == 0, result.stderr
     assert result.stdout.split()[0] == "True", result.stdout
     assert "requests" in result.stdout
+
+
+SETUP_CFG_BUMP_SCRIPT = textwrap.dedent("""\
+    import sys
+    from isee.file_modification_utils import update_setup_cfg
+    update_setup_cfg(pkg_dir=sys.argv[1], version=sys.argv[2])
+    """)
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="LC_ALL/LANG do not select the ANSI codepage that Windows would use",
+)
+def test_setup_cfg_version_bump_survives_a_non_utf8_locale(tmp_path):
+    """MUTATION: drop ``encoding="utf-8"`` from ``_update_file``'s ``open()``."""
+    cfg = tmp_path / "setup.cfg"
+    cfg.write_text(
+        SETUP_CFG_TEMPLATE.replace("[metadata]\n", "[metadata]\nversion = 0.1.0\n"),
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", SETUP_CFG_BUMP_SCRIPT, str(tmp_path), "9.9.9"],
+        capture_output=True,
+        text=True,
+        env={**os.environ, **ASCII_LOCALE_ENV},
+    )
+    assert result.returncode == 0, result.stderr
+    updated = cfg.read_text(encoding="utf-8")
+    assert "version = 9.9.9" in updated
+    assert NON_ASCII_DESCRIPTION in updated

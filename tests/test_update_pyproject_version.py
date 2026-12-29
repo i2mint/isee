@@ -134,4 +134,26 @@ def test_a_version_line_inside_a_string_is_not_taken_for_the_key(tmp_path):
         '''
     with pytest.raises(RuntimeError):
         _bump(tmp_path, text)
-    assert (tmp_path / "pyproject.toml").read_text() == textwrap.dedent(text)
+    out = (tmp_path / "pyproject.toml").read_text(encoding="utf-8")
+    assert out == textwrap.dedent(text)
+
+
+def test_a_byte_order_mark_is_kept(tmp_path):
+    path = tmp_path / "pyproject.toml"
+    path.write_bytes(b'\xef\xbb\xbf[project]\nname = "p"\nversion = "0.1.0"\n')
+    update_pyproject_toml(pkg_dir=str(tmp_path), version="1.2.3")
+    assert (
+        path.read_bytes() == b'\xef\xbb\xbf[project]\nname = "p"\nversion = "1.2.3"\n'
+    )
+
+
+def test_a_version_that_breaks_toml_is_refused(tmp_path):
+    text = """\
+        [project]
+        name = "p"
+        version = "0.1.0"
+        """
+    with pytest.raises(RuntimeError, match="with version"):
+        _bump(tmp_path, text, version='1"2')
+    out = (tmp_path / "pyproject.toml").read_text(encoding="utf-8")
+    assert out == textwrap.dedent(text)

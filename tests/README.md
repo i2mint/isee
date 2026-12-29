@@ -141,7 +141,7 @@ When adding new functionality to `local_cli.py`:
 Example test structure:
 
 ```python
-@patch('isee.local_cli.some_function')
+@patch("isee.local_cli.some_function")
 def test_new_feature(self, mock_function):
     """Test description."""
     # Setup
