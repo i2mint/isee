@@ -115,39 +115,58 @@ def update_pyproject_toml(
 
     with open(pyproject_path, encoding="utf-8") as f:
         content = f.read()
-    if _project_version_is_dynamic(content):
+    project = _toml_loads(content, pyproject_path).get("project")
+    if project is None:
+        print(f"pyproject.toml of {pkg_dir} has no [project] table: left unchanged")
+        return
+    if "version" in project.get("dynamic", []):
         print(f"pyproject.toml of {pkg_dir} has a dynamic version: left unchanged")
         return
 
     print(f"Updating pyproject.toml version to {version} in {pkg_dir}")
-    # `replace` is a function so that a backslash in `version` is taken as text
-    _update_file(
-        pyproject_path,
-        _PROJECT_VERSION_LINE,
-        lambda m: f"{m.group(1)}{m.group(2)}{version}{m.group(2)}",
-        content_must_be_matched=True,
-    )
+    content_new = _set_project_version(content, version)
+    written = _toml_loads(content_new, pyproject_path).get("project", {})
+    if written.get("version") != version:
+        raise RuntimeError(
+            f'Could not find the version line of [project] in "{pyproject_path}"'
+        )
+    with open(pyproject_path, "w", encoding="utf-8") as f:
+        f.write(content_new)
     print(f"Successfully updated pyproject.toml version to {version}")
 
 
 #: The ``version`` line of the ``[project]`` table: from the ``[project]`` header,
 #: line by line up to the next table header, a line whose key is ``version``,
 #: with its value in double or single quotes.
-_PROJECT_VERSION_LINE = (
+_PROJECT_VERSION_LINE = re.compile(
     r"(^[ \t]*\[project\][ \t]*(?:#[^\n]*)?\n"
     r"(?:(?![ \t]*\[)[^\n]*\n)*?"
     r"[ \t]*version[ \t]*=[ \t]*)"
-    r"([\"'])[^\"'\n]*\2"
+    r"([\"'])[^\"'\n]*\2",
+    flags=re.M,
 )
 
 
-def _project_version_is_dynamic(content: str) -> bool:
+def _set_project_version(content: str, version: str) -> str:
+    """``content`` with the value of the ``version`` line of ``[project]`` replaced.
+
+    The rest of the text (comments, layout, quotes) is kept as it is.
+    """
+    # `repl` is a function so that a backslash in `version` is taken as text
+    return _PROJECT_VERSION_LINE.sub(
+        lambda m: f"{m.group(1)}{m.group(2)}{version}{m.group(2)}", content, count=1
+    )
+
+
+def _toml_loads(content: str, path: str) -> dict:
     try:
         import tomllib
     except ModuleNotFoundError:  # Python < 3.11
         import tomli as tomllib
-    project = tomllib.loads(content).get("project", {})
-    return "version" in project.get("dynamic", [])
+    try:
+        return tomllib.loads(content.lstrip("\ufeff"))
+    except tomllib.TOMLDecodeError as e:
+        raise RuntimeError(f'"{path}" is not valid TOML: {e}') from e
 
 
 def update_setup_py(*, project_dir=None, version=None):
@@ -162,9 +181,7 @@ def _get_setup_filepath(filename, project_dir):
     return os.path.join(project_dir, filename)
 
 
-def _update_file(
-    path, pattern, replace, content_must_change=False, *, content_must_be_matched=False
-):
+def _update_file(path, pattern, replace, content_must_change=False):
     # UTF-8 explicitly: the files edited here (pyproject.toml, setup.cfg,
     # Chart.yaml) are UTF-8 by their own specs, so the locale default only gets
     # to decide whether a non-ASCII project file crashes the version bump
@@ -172,11 +189,7 @@ def _update_file(
     # alone -- the `version\s=\s.+` patterns would eat a trailing \r without it.
     with open(path, "r+", encoding="utf-8") as file:
         content = file.read()
-        content_new, n_matches = re.subn(pattern, replace, content, flags=re.M)
-        if n_matches == 0 and content_must_be_matched:
-            raise RuntimeError(
-                f'Found nothing to update in "{path}" (pattern {pattern!r})'
-            )
+        content_new = re.sub(pattern, replace, content, flags=re.M)
         if content_new == content and content_must_change:
             raise RuntimeError(
                 f'File content unchanged. Failed to update file "{path}"!'

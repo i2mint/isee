@@ -108,3 +108,30 @@ def test_project_without_a_version_fails(tmp_path):
             target-version = "py310"
             """,
         )
+
+
+def test_file_without_a_project_table_is_left_alone(tmp_path):
+    """A setup.cfg project keeps a pyproject.toml for its tools only."""
+    text = """\
+        [build-system]
+        requires = ["setuptools"]
+
+        [tool.ruff]
+        target-version = "py310"
+        """
+    out = _bump(tmp_path, text)
+    assert out == textwrap.dedent(text)
+
+
+def test_a_version_line_inside_a_string_is_not_taken_for_the_key(tmp_path):
+    text = '''\
+        [project]
+        name = "p"
+        description = """
+        version = "0.0.0"
+        """
+        version = "0.1.0"
+        '''
+    with pytest.raises(RuntimeError):
+        _bump(tmp_path, text)
+    assert (tmp_path / "pyproject.toml").read_text() == textwrap.dedent(text)
