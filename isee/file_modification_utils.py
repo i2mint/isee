@@ -113,16 +113,66 @@ def update_pyproject_toml(
         print(f"No pyproject.toml found in {pkg_dir}, skipping update")
         return
 
-    print(f"Updating pyproject.toml version to {version} in {pkg_dir}")
+    with open(pyproject_path, encoding="utf-8") as f:
+        content = f.read()
+    bom = "\ufeff" if content.startswith("\ufeff") else ""  # kept as it was
+    content = content[len(bom) :]
+    project = _toml_loads(content, pyproject_path).get("project")
+    if project is None:
+        print(f"pyproject.toml of {pkg_dir} has no [project] table: left unchanged")
+        return
+    if "version" in project.get("dynamic", []):
+        print(f"pyproject.toml of {pkg_dir} has a dynamic version: left unchanged")
+        return
 
-    # Update version in [project] section
-    _update_file(
-        pyproject_path,
-        r'(\[project\][\s\S]*?version\s*=\s*")[^"]*(")',
-        rf"\g<1>{version}\g<2>",
+    print(f"Updating pyproject.toml version to {version} in {pkg_dir}")
+    content_new = _set_project_version(content, version)
+    written = _toml_loads(
+        content_new, f"{pyproject_path} with version {version!r}"
+    ).get("project", {})
+    if written.get("version") != version:
+        raise RuntimeError(
+            f'Could not find the version line of [project] in "{pyproject_path}": '
+            "expected a line 'version = \"X\"' in the [project] table, "
+            "before any line that starts with '['; edit it by hand"
+        )
+    with open(pyproject_path, "w", encoding="utf-8") as f:
+        f.write(bom + content_new)
+    print(f"Successfully updated pyproject.toml version to {version}")
+
+
+#: The ``version`` line of the ``[project]`` table: from the ``[project]`` header,
+#: line by line up to the next table header, a line whose key is ``version``,
+#: with its value in double or single quotes.
+_PROJECT_VERSION_LINE = re.compile(
+    r"(^[ \t]*\[project\][ \t]*(?:#[^\n]*)?\n"
+    r"(?:(?![ \t]*\[)[^\n]*\n)*?"
+    r"[ \t]*version[ \t]*=[ \t]*)"
+    r"([\"'])[^\"'\n]*\2",
+    flags=re.M,
+)
+
+
+def _set_project_version(content: str, version: str) -> str:
+    """``content`` with the value of the ``version`` line of ``[project]`` replaced.
+
+    The rest of the text (comments, layout, quotes) is kept as it is.
+    """
+    # `repl` is a function so that a backslash in `version` is taken as text
+    return _PROJECT_VERSION_LINE.sub(
+        lambda m: f"{m.group(1)}{m.group(2)}{version}{m.group(2)}", content, count=1
     )
 
-    print(f"Successfully updated pyproject.toml version to {version}")
+
+def _toml_loads(content: str, path: str) -> dict:
+    try:
+        import tomllib
+    except ModuleNotFoundError:  # Python < 3.11
+        import tomli as tomllib
+    try:
+        return tomllib.loads(content)
+    except tomllib.TOMLDecodeError as e:
+        raise RuntimeError(f"{path} is not valid TOML: {e}") from e
 
 
 def update_setup_py(*, project_dir=None, version=None):
