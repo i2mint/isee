@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-29T18:52:11Z",
+  "built_at": "2026-12-29T18:58:39Z",
   "package": {
     "name": "isee",
-    "version": "0.2.86",
+    "version": "0.2.87",
     "display_name": "isee",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a1be3cf06f9c75583a92801e6d67d48a09319e07",
-    "short_commit": "a1be3cf",
+    "commit": "819929ba059761e35dc5a0d5bd788c4689fc2051",
+    "short_commit": "819929b",
     "branch": "master",
     "tags": [
-      "0.2.86"
+      "0.2.87"
     ],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/isee",
-    "commit_url": "https://github.com/i2mint/isee/commit/a1be3cf06f9c75583a92801e6d67d48a09319e07",
+    "commit_url": "https://github.com/i2mint/isee/commit/819929ba059761e35dc5a0d5bd788c4689fc2051",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/isee",
-    "sha": "893b7624a7f00369b9f8ae793b730fc66c7c7837",
+    "sha": "ac946de5d919973ae34a791d446d350c5a7a5536",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52589904478",
-    "run_url": "https://github.com/i2mint/isee/actions/runs/52589904478",
+    "run_id": "52590990667",
+    "run_url": "https://github.com/i2mint/isee/actions/runs/52590990667",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -58,15 +58,15 @@
   },
   "site": {
     "modules_documented": 8,
-    "objects_documented": 21
+    "objects_documented": 22
   },
   "pypi": {
     "checked": true,
-    "latest": "0.2.86",
+    "latest": "0.2.87",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/isee && cd isee\ngit checkout a1be3cf06f9c75583a92801e6d67d48a09319e07\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/isee && cd isee\ngit checkout 819929ba059761e35dc5a0d5bd788c4689fc2051\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

@@ -262,13 +262,15 @@
 <span class="sd">- resolve_tests_require: Resolve (without installing) the test deps.</span>
 <span class="sd">- read_setup_config: (legacy) Read the setup.cfg file in the project directory.</span>
 <span class="sd">- build_dependency_wheels: Build dependency wheels for the project.</span>
+<span class="sd">- run_pip: Run pip as a process; a failure raises.</span>
 <span class="sd">- extras_require / install_extras: (legacy) setup.cfg extras_require helpers.</span>
 
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">configparser</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">pip</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
 <span class="k">try</span><span class="p">:</span>  <span class="c1"># Python 3.11+</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">tomllib</span>
@@ -413,10 +415,23 @@
 
 
 
+<div class="viewcode-block" id="run_pip">
+<a class="viewcode-back" href="../../_autosummary/isee.pip_utils.html#isee.pip_utils.run_pip">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">run_pip</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Run ``python -m pip &lt;args&gt;`` with this interpreter; a failure raises.</span>
+
+<span class="sd">    pip runs as its own process, as pip asks of its callers, so its exit code</span>
+<span class="sd">    is checked (``subprocess.CalledProcessError``) and this module imports where</span>
+<span class="sd">    pip is not installed.</span>
+<span class="sd">    """</span>
+    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pip"</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span> <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_pip_install</span><span class="p">(</span><span class="n">pkgs</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
     <span class="n">pkgs</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pkgs</span> <span class="k">if</span> <span class="n">p</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">pkgs</span><span class="p">:</span>
-        <span class="n">pip</span><span class="o">.</span><span class="n">main</span><span class="p">([</span><span class="s2">"install"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pkgs</span><span class="p">)</span>
+        <span class="n">run_pip</span><span class="p">([</span><span class="s2">"install"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pkgs</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> packages to install"</span><span class="p">)</span>
 
@@ -456,7 +471,7 @@
     <span class="k">if</span> <span class="n">requirements_filepath</span><span class="p">:</span>
         <span class="n">args</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"--requirement"</span><span class="p">,</span> <span class="n">requirements_filepath</span><span class="p">])</span>
     <span class="n">args</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="s2">"--editable"</span><span class="p">,</span> <span class="n">repository_dir</span><span class="p">])</span>
-    <span class="n">pip</span><span class="o">.</span><span class="n">main</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+    <span class="n">run_pip</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
 
 
 <span class="c1"># --------------------------------------------------------------------------- #</span>
@@ -484,7 +499,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">install_packages_from_options</span><span class="p">(</span><span class="n">config_options</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">_p</span> <span class="o">:=</span> <span class="n">config_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
         <span class="n">pkgs</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">_p</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">]</span>
-        <span class="n">pip</span><span class="o">.</span><span class="n">main</span><span class="p">([</span><span class="s2">"install"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pkgs</span><span class="p">)</span>
+        <span class="n">run_pip</span><span class="p">([</span><span class="s2">"install"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pkgs</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2"> packages to install"</span><span class="p">)</span>
 
@@ -525,7 +540,7 @@
 <span class="sd">    """</span>
     <span class="n">pkgs</span> <span class="o">=</span> <span class="n">extras_require</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">project_dir</span><span class="o">=</span><span class="n">project_dir</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">pkgs</span><span class="p">:</span>
-        <span class="n">pip</span><span class="o">.</span><span class="n">main</span><span class="p">([</span><span class="s2">"install"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pkgs</span><span class="p">)</span>
+        <span class="n">run_pip</span><span class="p">([</span><span class="s2">"install"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pkgs</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No extras_require[</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">] packages to install"</span><span class="p">)</span></div>
 
@@ -557,7 +572,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=6e9a25e6"></script>
+</div><script src="../../_static/documentation_options.js?v=c7da5180"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

@@ -270,6 +270,7 @@ table.</p>
 <li><p>resolve_tests_require: Resolve (without installing) the test deps.</p></li>
 <li><p>read_setup_config: (legacy) Read the setup.cfg file in the project directory.</p></li>
 <li><p>build_dependency_wheels: Build dependency wheels for the project.</p></li>
+<li><p>run_pip: Run pip as a process; a failure raises.</p></li>
 <li><p>extras_require / install_extras: (legacy) setup.cfg extras_require helpers.</p></li>
 </ul>
 <p class="rubric">Module Attributes</p>
@@ -310,7 +311,10 @@ table.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#isee.pip_utils.resolve_tests_require" title="isee.pip_utils.resolve_tests_require"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_tests_require</span></code></a>(*[, project_dir, ...])</p></td>
 <td><p>Return the project's test dependencies as a list of requirement strings.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#isee.pip_utils.tests_require" title="isee.pip_utils.tests_require"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tests_require</span></code></a>(*[, project_dir, test_extras])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#isee.pip_utils.run_pip" title="isee.pip_utils.run_pip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_pip</span></code></a>(args)</p></td>
+<td><p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">&lt;args&gt;</span></code> with this interpreter; a failure raises.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#isee.pip_utils.tests_require" title="isee.pip_utils.tests_require"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tests_require</span></code></a>(*[, project_dir, test_extras])</p></td>
 <td><p>Install the project's test dependencies.</p></td>
 </tr>
 </tbody>
@@ -373,6 +377,15 @@ otherwise <code class="docutils literal notranslate"><span class="pre">[options]
 of <code class="docutils literal notranslate"><span class="pre">test_extras</span></code> that is present) when a <code class="docutils literal notranslate"><span class="pre">[project]</span></code> table exists,
 otherwise <code class="docutils literal notranslate"><span class="pre">[options]</span> <span class="pre">tests_require</span></code> from <code class="docutils literal notranslate"><span class="pre">setup.cfg</span></code>. Raises a
 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> only when neither metadata file exists.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="isee.pip_utils.run_pip">
+<span class="sig-prename descclassname"><span class="pre">isee.pip_utils.</span></span><span class="sig-name descname"><span class="pre">run_pip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/isee/pip_utils.html#run_pip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#isee.pip_utils.run_pip" title="Link to this definition">¶</a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">&lt;args&gt;</span></code> with this interpreter; a failure raises.</p>
+<p>pip runs as its own process, as pip asks of its callers, so its exit code
+is checked (<code class="docutils literal notranslate"><span class="pre">subprocess.CalledProcessError</span></code>) and this module imports where
+pip is not installed.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -445,6 +458,7 @@ first present of <code class="docutils literal notranslate"><span class="pre">te
 <li><a class="reference internal" href="#isee.pip_utils.read_setup_config"><code class="docutils literal notranslate"><span class="pre">read_setup_config()</span></code></a></li>
 <li><a class="reference internal" href="#isee.pip_utils.resolve_install_requires"><code class="docutils literal notranslate"><span class="pre">resolve_install_requires()</span></code></a></li>
 <li><a class="reference internal" href="#isee.pip_utils.resolve_tests_require"><code class="docutils literal notranslate"><span class="pre">resolve_tests_require()</span></code></a></li>
+<li><a class="reference internal" href="#isee.pip_utils.run_pip"><code class="docutils literal notranslate"><span class="pre">run_pip()</span></code></a></li>
 <li><a class="reference internal" href="#isee.pip_utils.tests_require"><code class="docutils literal notranslate"><span class="pre">tests_require()</span></code></a></li>
 </ul>
 </li>
@@ -457,7 +471,7 @@ first present of <code class="docutils literal notranslate"><span class="pre">te
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=6e9a25e6"></script>
+</div><script src="../_static/documentation_options.js?v=c7da5180"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

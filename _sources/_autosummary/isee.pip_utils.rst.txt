@@ -22,5 +22,6 @@ isee.pip\_utils
       read_setup_config
       resolve_install_requires
       resolve_tests_require
+      run_pip
       tests_require
    

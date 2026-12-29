@@ -1,4 +1,4 @@
-> built 2026-12-29 18:52 UTC from a1be3cf (master) · isee 0.2.86. Details: build_info.json
+> built 2026-12-29 18:58 UTC from 819929b (master) · isee 0.2.87. Details: build_info.json
 
 # index.html.md
 
@@ -622,6 +622,7 @@ Functions:
 - resolve_tests_require: Resolve (without installing) the test deps.
 - read_setup_config: (legacy) Read the setup.cfg file in the project directory.
 - build_dependency_wheels: Build dependency wheels for the project.
+- run_pip: Run pip as a process; a failure raises.
 - extras_require / install_extras: (legacy) setup.cfg extras_require helpers.
 
 ### Module Attributes
@@ -640,6 +641,7 @@ Functions:
 | [`read_setup_config`](_autosummary/isee.pip_utils.html.md#isee.pip_utils.read_setup_config)([project_dir])              | (legacy) Read and return the `setup.cfg` ConfigParser for the project.       |
 | [`resolve_install_requires`](_autosummary/isee.pip_utils.html.md#isee.pip_utils.resolve_install_requires)(\*[, project_dir])   | Return the project's runtime dependencies as a list of requirement strings.  |
 | [`resolve_tests_require`](_autosummary/isee.pip_utils.html.md#isee.pip_utils.resolve_tests_require)(\*[, project_dir, ...]) | Return the project's test dependencies as a list of requirement strings.     |
+| [`run_pip`](_autosummary/isee.pip_utils.html.md#isee.pip_utils.run_pip)(args)                                 | Run `python -m pip <args>` with this interpreter; a failure raises.          |
 | [`tests_require`](_autosummary/isee.pip_utils.html.md#isee.pip_utils.tests_require)(\*[, project_dir, test_extras]) | Install the project's test dependencies.                                     |
 
 ### isee.pip_utils.SETUP_CFG_ENCODING *= 'utf-8'*
@@ -692,6 +694,14 @@ Reads `[project.optional-dependencies]` from `pyproject.toml` (the first
 of `test_extras` that is present) when a `[project]` table exists,
 otherwise `[options] tests_require` from `setup.cfg`. Raises a
 `RuntimeError` only when neither metadata file exists.
+
+### isee.pip_utils.run_pip(args)
+
+Run `python -m pip <args>` with this interpreter; a failure raises.
+
+pip runs as its own process, as pip asks of its callers, so its exit code
+is checked (`subprocess.CalledProcessError`) and this module imports where
+pip is not installed.
 
 ### isee.pip_utils.tests_require(`*`, project_dir=None, test_extras=('testing', 'test', 'tests', 'dev'))
 
@@ -796,7 +806,7 @@ Perhaps pylint already has such a synopsis report maker?
 
 # About this build
 
-This documentation was built on **2026-12-29 18:52 UTC** from commit a1be3cf on branch master, for **isee 0.2.86** (from pyproject.toml).
+This documentation was built on **2026-12-29 18:58 UTC** from commit 819929b on branch master, for **isee 0.2.87** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -805,9 +815,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a1be3cf06f9c75583a92801e6d67d48a09319e07 |
+| Commit              | 819929ba059761e35dc5a0d5bd788c4689fc2051 |
 | Branch              | master                                   |
-| Tags at this commit | 0.2.86                                   |
+| Tags at this commit | 0.2.87                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/isee           |
 
@@ -816,9 +826,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/isee                                                                   |
-| Run          | 52589904478                                                                   |
+| Run          | 52590990667                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 893b7624a7f00369b9f8ae793b730fc66c7c7837 (in the history of the built commit) |
+| Event commit | ac946de5d919973ae34a791d446d350c5a7a5536 (in the history of the built commit) |
 
 ## Tools
 
@@ -843,13 +853,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.86, the same as the documented version.
+Latest release: 0.2.87, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/isee && cd isee
-git checkout a1be3cf06f9c75583a92801e6d67d48a09319e07
+git checkout 819929ba059761e35dc5a0d5bd788c4689fc2051
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
