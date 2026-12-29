@@ -14,13 +14,15 @@ Functions:
 - resolve_tests_require: Resolve (without installing) the test deps.
 - read_setup_config: (legacy) Read the setup.cfg file in the project directory.
 - build_dependency_wheels: Build dependency wheels for the project.
+- run_pip: Run pip as a process; a failure raises.
 - extras_require / install_extras: (legacy) setup.cfg extras_require helpers.
 
 """
 
 import configparser
 import os
-import pip
+import subprocess
+import sys
 
 try:  # Python 3.11+
     import tomllib
@@ -159,10 +161,20 @@ def resolve_tests_require(*, project_dir=None, test_extras=DFLT_TEST_EXTRAS):
     raise _no_metadata_error(project_dir)
 
 
+def run_pip(args):
+    """Run ``python -m pip <args>`` with this interpreter; a failure raises.
+
+    pip runs as its own process, as pip asks of its callers, so its exit code
+    is checked (``subprocess.CalledProcessError``) and this module imports where
+    pip is not installed.
+    """
+    subprocess.run([sys.executable, "-m", "pip", *args], check=True)
+
+
 def _pip_install(pkgs, *, label):
     pkgs = [p for p in pkgs if p]
     if pkgs:
-        pip.main(["install"] + pkgs)
+        run_pip(["install"] + pkgs)
     else:
         print(f"No {label} packages to install")
 
@@ -196,7 +208,7 @@ def build_dependency_wheels(repository_dir, wheelhouse, requirements_filepath=No
     if requirements_filepath:
         args.extend(["--requirement", requirements_filepath])
     args.extend(["--editable", repository_dir])
-    pip.main(args)
+    run_pip(args)
 
 
 # --------------------------------------------------------------------------- #
@@ -221,7 +233,7 @@ def read_setup_config(project_dir=None):
 def install_packages_from_options(config_options, key):
     if _p := config_options.get(key):
         pkgs = [x for x in _p.split("\n") if x]
-        pip.main(["install"] + pkgs)
+        run_pip(["install"] + pkgs)
     else:
         print(f"No {key} packages to install")
 
@@ -257,6 +269,6 @@ def install_extras(name="testing", *, project_dir=None):
     """
     pkgs = extras_require(name, project_dir=project_dir)
     if pkgs:
-        pip.main(["install"] + pkgs)
+        run_pip(["install"] + pkgs)
     else:
         print(f"No extras_require[{name}] packages to install")
