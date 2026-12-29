@@ -13,7 +13,7 @@ Functions:
 | [`get_env_var`](#isee.common.get_env_var)(key)                  | Get the value of an environment variable.    |
 |------------------------------------------------------------------------------------|----------------------------------------------|
 | `get_file_path`(filename, root_path)                                               |                                              |
-| [`git`](#isee.common.git)(\*args[, work_tree, git_dir]) | Execute a git command and return the output. |
+| [`git`](#isee.common.git)(\*args[, work_tree, git_dir]) | Execute a git command and return its output. |
 
 ### isee.common.get_env_var(key)
 
@@ -51,7 +51,10 @@ RuntimeError: TEST3 is not defined or is empty!
 
 ### isee.common.git(\*args, work_tree='.', git_dir=None)
 
-Execute a git command and return the output.
+Execute a git command and return its output.
+
+A command that fails raises `subprocess.CalledProcessError`: a caller that can
+do without the result catches it and says so.
 
 ```pycon
 >>> git('status')

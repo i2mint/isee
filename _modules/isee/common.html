@@ -266,7 +266,10 @@
 <a class="viewcode-back" href="../../_autosummary/isee.common.html#isee.common.git">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">git</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">work_tree</span><span class="o">=</span><span class="s2">"."</span><span class="p">,</span> <span class="n">git_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Execute a git command and return the output.</span>
+<span class="sd">    Execute a git command and return its output.</span>
+
+<span class="sd">    A command that fails raises ``subprocess.CalledProcessError``: a caller that can</span>
+<span class="sd">    do without the result catches it and says so.</span>
 
 <span class="sd">    &gt;&gt;&gt; git('status')  # doctest: +SKIP</span>
 <span class="sd">    On branch master</span>
@@ -275,16 +278,7 @@
 <span class="sd">    nothing to commit, working tree clean</span>
 
 <span class="sd">    """</span>
-
-    <span class="k">try</span><span class="p">:</span>
-        <span class="c1"># return subprocess.check_output(['git'] + list(args)).decode().strip()  # OLD</span>
-        <span class="k">return</span> <span class="n">wads_git</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">args</span><span class="p">),</span> <span class="n">work_tree</span><span class="o">=</span><span class="n">work_tree</span><span class="p">,</span> <span class="n">git_dir</span><span class="o">=</span><span class="n">git_dir</span><span class="p">)</span>
-    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="c1"># Print the error message and return the output</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error executing git command: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Standard output: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Exit code: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">returncode</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">e</span><span class="o">.</span><span class="n">output</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span></div>
+    <span class="k">return</span> <span class="n">wads_git</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">args</span><span class="p">),</span> <span class="n">work_tree</span><span class="o">=</span><span class="n">work_tree</span><span class="p">,</span> <span class="n">git_dir</span><span class="o">=</span><span class="n">git_dir</span><span class="p">)</span></div>
 
 
 
@@ -362,7 +356,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=4e2bbf0d"></script>
+</div><script src="../../_static/documentation_options.js?v=6e9a25e6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

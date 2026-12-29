@@ -274,7 +274,7 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#isee.common.git" title="isee.common.git"><code class="xref py py-obj docutils literal notranslate"><span class="pre">git</span></code></a>(*args[, work_tree, git_dir])</p></td>
-<td><p>Execute a git command and return the output.</p></td>
+<td><p>Execute a git command and return its output.</p></td>
 </tr>
 </tbody>
 </table>
@@ -319,7 +319,9 @@ If the variable is not defined or is empty, raise a RuntimeError.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="isee.common.git">
 <span class="sig-prename descclassname"><span class="pre">isee.common.</span></span><span class="sig-name descname"><span class="pre">git</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">work_tree</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'.'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">git_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/isee/common.html#git"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#isee.common.git" title="Link to this definition">¶</a></dt>
-<dd><p>Execute a git command and return the output.</p>
+<dd><p>Execute a git command and return its output.</p>
+<p>A command that fails raises <code class="docutils literal notranslate"><span class="pre">subprocess.CalledProcessError</span></code>: a caller that can
+do without the result catches it and says so.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">git</span><span class="p">(</span><span class="s1">'status'</span><span class="p">)</span>
 <span class="go">On branch master</span>
 <span class="go">Your branch is up to date with 'origin/master'.</span>
@@ -396,7 +398,7 @@ If the variable is not defined or is empty, raise a RuntimeError.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=4e2bbf0d"></script>
+</div><script src="../_static/documentation_options.js?v=6e9a25e6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

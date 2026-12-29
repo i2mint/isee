@@ -184,7 +184,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -249,7 +249,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -265,12 +265,24 @@
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">tag_repo</span></code>(tag, *[, git_dir])</p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#isee.git_utils.tag_repo" title="isee.git_utils.tag_repo"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tag_repo</span></code></a>(tag, *[, git_dir])</p></td>
+<td><p>Tag the current commit with <code class="docutils literal notranslate"><span class="pre">tag</span></code> and push the tag to <code class="docutils literal notranslate"><span class="pre">origin</span></code>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl class="py function">
+<dt class="sig sig-object py" id="isee.git_utils.tag_repo">
+<span class="sig-prename descclassname"><span class="pre">isee.git_utils.</span></span><span class="sig-name descname"><span class="pre">tag_repo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">git_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'.'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/isee/git_utils.html#tag_repo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#isee.git_utils.tag_repo" title="Link to this definition">¶</a></dt>
+<dd><p>Tag the current commit with <code class="docutils literal notranslate"><span class="pre">tag</span></code> and push the tag to <code class="docutils literal notranslate"><span class="pre">origin</span></code>.</p>
+<p>Raises <code class="docutils literal notranslate"><span class="pre">subprocess.CalledProcessError</span></code> when the tag cannot be made (it names
+another commit) or cannot be pushed (no write permission, no remote), so a
+release job does not end green without its tag. A tag that already names the
+current commit, as when a release job is run again, is pushed as it is.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
 </section>
 
         </article>
@@ -312,13 +324,32 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">isee.git_utils</a><ul>
+<li><a class="reference internal" href="#isee.git_utils.tag_repo"><code class="docutils literal notranslate"><span class="pre">tag_repo()</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=4e2bbf0d"></script>
+</div><script src="../_static/documentation_options.js?v=6e9a25e6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

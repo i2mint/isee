@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-27 17:02 UTC** from commit <a href="https://github.com/i2mint/isee/commit/fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4"><code>fa89ace</code></a> on branch <code>master</code>, for **isee 0.2.85** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 18:52 UTC** from commit <a href="https://github.com/i2mint/isee/commit/a1be3cf06f9c75583a92801e6d67d48a09319e07"><code>a1be3cf</code></a> on branch <code>master</code>, for **isee 0.2.86** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,9 +15,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/isee/commit/fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4"><code>fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4</code></a> |
+| Commit | <a href="https://github.com/i2mint/isee/commit/a1be3cf06f9c75583a92801e6d67d48a09319e07"><code>a1be3cf06f9c75583a92801e6d67d48a09319e07</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | <code>0.2.85</code> |
+| Tags at this commit | <code>0.2.86</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/i2mint/isee</code> |
 
@@ -26,15 +26,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/isee</code> |
-| Run | <a href="https://github.com/i2mint/isee/actions/runs/52141660851">52141660851</a> |
+| Run | <a href="https://github.com/i2mint/isee/actions/runs/52589904478">52589904478</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>b5945897cec159bb5432b33b27d1ee524689a0e2</code> (in the history of the built commit) |
+| Event commit | <code>893b7624a7f00369b9f8ae793b730fc66c7c7837</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.32 |
+| epythet | 0.2.36 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +53,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/isee/0.2.85/">0.2.85</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/isee/0.2.86/">0.2.86</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/isee && cd isee
-git checkout fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4
-pip install "epythet==0.2.32"
+git checkout a1be3cf06f9c75583a92801e6d67d48a09319e07
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

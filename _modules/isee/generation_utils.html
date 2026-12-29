@@ -259,6 +259,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
 
@@ -298,7 +299,11 @@
 <span class="sd">        - str: The new bumped version.</span>
 <span class="sd">        """</span>
         <span class="c1"># Get the latest commit message</span>
-        <span class="n">commit_message</span> <span class="o">=</span> <span class="n">git</span><span class="p">(</span><span class="s2">"show-branch"</span><span class="p">,</span> <span class="s2">"--no-name"</span><span class="p">,</span> <span class="s2">"HEAD"</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">commit_message</span> <span class="o">=</span> <span class="n">git</span><span class="p">(</span><span class="s2">"show-branch"</span><span class="p">,</span> <span class="s2">"--no-name"</span><span class="p">,</span> <span class="s2">"HEAD"</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not read the last commit message (</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">); bumping the patch."</span><span class="p">)</span>
+            <span class="n">commit_message</span> <span class="o">=</span> <span class="s2">""</span>
         <span class="c1"># Check if the commit message contains bump directives</span>
         <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[bump major\]"</span><span class="p">,</span> <span class="n">commit_message</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">semver</span><span class="o">.</span><span class="n">bump_major</span><span class="p">(</span><span class="n">latest</span><span class="p">)</span>
@@ -444,7 +449,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=4e2bbf0d"></script>
+</div><script src="../../_static/documentation_options.js?v=6e9a25e6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

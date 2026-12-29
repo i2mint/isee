@@ -1,4 +1,4 @@
-> built 2026-12-27 17:02 UTC from fa89ace (master) · isee 0.2.85. Details: build_info.json
+> built 2026-12-29 18:52 UTC from a1be3cf (master) · isee 0.2.86. Details: build_info.json
 
 # index.html.md
 
@@ -101,7 +101,7 @@ This “How to” section applies to python package projects only. If you want t
 
 ## For a GitHub repository
 
-1. Add this [ci.yml]() file to the `github/workflow/` directory (create the directory if it doesn’t exist) into your local repository.
+1. Add this [ci.yml](resources/ci.yml) file to the `github/workflow/` directory (create the directory if it doesn’t exist) into your local repository.
    Note that [wads](https://pypi.org/project/wads/) does it for you by running the following command from the project’s root directory (documentation [here](https://i2mint.github.io/wads/module_docs/wads/populate.html)):
 
 ```default
@@ -196,8 +196,7 @@ Try copying the pypi token again and ensure there’s no newline in it.
 
 ## Github token problems (e.g. tagging)
 
-At the point of writing this, some jobs don’t fail when there are (non-essential) errors.
-One hidden problem that you might get in when “Tag Repository With New Version Number” does a `Run isee tag-repo $VERSION`. You’ll get:
+`isee tag-repo` fails when the tag cannot be made or pushed, so the “Tag Repository With New Version Number” step turns red (the package itself was already published by then). The most common cause is a token that may not push. You’ll get:
 
 ```default
 remote: Permission to thorwhalen/sung.git denied to github-actions[bot].
@@ -327,7 +326,7 @@ Functions:
 | [`get_env_var`](_autosummary/isee.common.html.md#isee.common.get_env_var)(key)                  | Get the value of an environment variable.    |
 |------------------------------------------------------------------------------------|----------------------------------------------|
 | `get_file_path`(filename, root_path)                                               |                                              |
-| [`git`](_autosummary/isee.common.html.md#isee.common.git)(\*args[, work_tree, git_dir]) | Execute a git command and return the output. |
+| [`git`](_autosummary/isee.common.html.md#isee.common.git)(\*args[, work_tree, git_dir]) | Execute a git command and return its output. |
 
 ### isee.common.get_env_var(key)
 
@@ -365,7 +364,10 @@ RuntimeError: TEST3 is not defined or is empty!
 
 ### isee.common.git(\*args, work_tree='.', git_dir=None)
 
-Execute a git command and return the output.
+Execute a git command and return its output.
+
+A command that fails raises `subprocess.CalledProcessError`: a caller that can
+do without the result catches it and says so.
 
 ```pycon
 >>> git('status')
@@ -483,8 +485,17 @@ Functions:
 
 ### Functions
 
-| `tag_repo`(tag, \*[, git_dir])   |    |
-|----------------------------------|----|
+| [`tag_repo`](_autosummary/isee.git_utils.html.md#isee.git_utils.tag_repo)(tag, \*[, git_dir])   | Tag the current commit with `tag` and push the tag to `origin`.   |
+|---------------------------------------------------------------------------------|-------------------------------------------------------------------|
+
+### isee.git_utils.tag_repo(tag, `*`, git_dir='.')
+
+Tag the current commit with `tag` and push the tag to `origin`.
+
+Raises `subprocess.CalledProcessError` when the tag cannot be made (it names
+another commit) or cannot be pushed (no write permission, no remote), so a
+release job does not end green without its tag. A tag that already names the
+current commit, as when a release job is run again, is pushed as it is.
 
 
 # _autosummary/isee.local_cli.html.md
@@ -785,7 +796,7 @@ Perhaps pylint already has such a synopsis report maker?
 
 # About this build
 
-This documentation was built on **2026-12-27 17:02 UTC** from commit fa89ace on branch master, for **isee 0.2.85** (from pyproject.toml).
+This documentation was built on **2026-12-29 18:52 UTC** from commit a1be3cf on branch master, for **isee 0.2.86** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -794,9 +805,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4 |
+| Commit              | a1be3cf06f9c75583a92801e6d67d48a09319e07 |
 | Branch              | master                                   |
-| Tags at this commit | 0.2.85                                   |
+| Tags at this commit | 0.2.86                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/isee           |
 
@@ -805,15 +816,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/isee                                                                   |
-| Run          | 52141660851                                                                   |
+| Run          | 52589904478                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | b5945897cec159bb5432b33b27d1ee524689a0e2 (in the history of the built commit) |
+| Event commit | 893b7624a7f00369b9f8ae793b730fc66c7c7837 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -832,14 +843,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.2.85, the same as the documented version.
+Latest release: 0.2.86, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/isee && cd isee
-git checkout fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4
-pip install "epythet==0.2.32"
+git checkout a1be3cf06f9c75583a92801e6d67d48a09319e07
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

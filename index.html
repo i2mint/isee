@@ -370,7 +370,7 @@ Example:</p>
 <section id="for-a-github-repository">
 <h2>For a GitHub repository<a class="headerlink" href="#for-a-github-repository" title="Link to this heading">¶</a></h2>
 <ol class="arabic simple">
-<li><p>Add this <a class="reference internal" href="#resources/ci.yml"><span class="xref myst">ci.yml</span></a> file to the <code class="docutils literal notranslate"><span class="pre">github/workflow/</span></code> directory (create the directory if it doesn’t exist) into your local repository.
+<li><p>Add this <a class="reference external" href="resources/ci.yml"><span class="xref myst">ci.yml</span></a> file to the <code class="docutils literal notranslate"><span class="pre">github/workflow/</span></code> directory (create the directory if it doesn’t exist) into your local repository.
 Note that <a class="reference external" href="https://pypi.org/project/wads/">wads</a> does it for you by running the following command from the project’s root directory (documentation <a class="reference external" href="https://i2mint.github.io/wads/module_docs/wads/populate.html">here</a>):</p></li>
 </ol>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span> <span class="n">populate</span> <span class="o">.</span> <span class="o">--</span><span class="n">root</span><span class="o">-</span><span class="n">url</span><span class="o">=</span><span class="n">GITHUB_ROOT_URL</span>
@@ -460,9 +460,8 @@ Try copying the pypi token again and ensure there’s no newline in it.</p>
 <p><a id="github-token-problems"></a></p>
 </section>
 <section id="github-token-problems-e-g-tagging">
-<h2>Github token problems (e.g. tagging)<a class="headerlink" href="#github-token-problems-e-g-tagging" title="Link to this heading">¶</a></h2>
-<p>At the point of writing this, some jobs don’t fail when there are (non-essential) errors.
-One hidden problem that you might get in when “Tag Repository With New Version Number” does a <code class="docutils literal notranslate"><span class="pre">Run</span> <span class="pre">isee</span> <span class="pre">tag-repo</span> <span class="pre">$VERSION</span></code>. You’ll get:</p>
+<span id="github-token-problems-eg-tagging"></span><h2>Github token problems (e.g. tagging)<a class="headerlink" href="#github-token-problems-e-g-tagging" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">isee</span> <span class="pre">tag-repo</span></code> fails when the tag cannot be made or pushed, so the “Tag Repository With New Version Number” step turns red (the package itself was already published by then). The most common cause is a token that may not push. You’ll get:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">remote</span><span class="p">:</span> <span class="n">Permission</span> <span class="n">to</span> <span class="n">thorwhalen</span><span class="o">/</span><span class="n">sung</span><span class="o">.</span><span class="n">git</span> <span class="n">denied</span> <span class="n">to</span> <span class="n">github</span><span class="o">-</span><span class="n">actions</span><span class="p">[</span><span class="n">bot</span><span class="p">]</span><span class="o">.</span>
 <span class="n">fatal</span><span class="p">:</span> <span class="n">unable</span> <span class="n">to</span> <span class="n">access</span> <span class="s1">'https://github.com/thorwhalen/sung/'</span><span class="p">:</span> <span class="n">The</span> <span class="n">requested</span> <span class="n">URL</span> <span class="n">returned</span> <span class="n">error</span><span class="p">:</span> <span class="mi">403</span>
 <span class="n">Error</span> <span class="n">executing</span> <span class="n">git</span> <span class="n">command</span><span class="p">:</span> <span class="n">Command</span> <span class="s1">'git --git-dir="/home/runner/work/sung/sung/.git" --work-tree="/home/runner/work/sung/sung" push origin 0.0.16'</span> <span class="n">returned</span> <span class="n">non</span><span class="o">-</span><span class="n">zero</span> <span class="n">exit</span> <span class="n">status</span> <span class="mf">128.</span>
@@ -525,7 +524,7 @@ Set repository secrets (envoronment variable) here: <code class="docutils litera
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-27 17:02 UTC from <a href="https://github.com/i2mint/isee/commit/fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4">fa89ace</a> (master) · isee 0.2.85 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-29 18:52 UTC from <a href="https://github.com/i2mint/isee/commit/a1be3cf06f9c75583a92801e6d67d48a09319e07">a1be3cf</a> (master) · isee 0.2.86 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -561,7 +560,7 @@ Set repository secrets (envoronment variable) here: <code class="docutils litera
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=4e2bbf0d"></script>
+</div><script src="_static/documentation_options.js?v=6e9a25e6"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

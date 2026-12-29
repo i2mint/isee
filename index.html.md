@@ -97,7 +97,7 @@ This “How to” section applies to python package projects only. If you want t
 
 ## For a GitHub repository
 
-1. Add this [ci.yml]() file to the `github/workflow/` directory (create the directory if it doesn’t exist) into your local repository.
+1. Add this [ci.yml](resources/ci.yml) file to the `github/workflow/` directory (create the directory if it doesn’t exist) into your local repository.
    Note that [wads](https://pypi.org/project/wads/) does it for you by running the following command from the project’s root directory (documentation [here](https://i2mint.github.io/wads/module_docs/wads/populate.html)):
 
 ```default
@@ -192,8 +192,7 @@ Try copying the pypi token again and ensure there’s no newline in it.
 
 ## Github token problems (e.g. tagging)
 
-At the point of writing this, some jobs don’t fail when there are (non-essential) errors.
-One hidden problem that you might get in when “Tag Repository With New Version Number” does a `Run isee tag-repo $VERSION`. You’ll get:
+`isee tag-repo` fails when the tag cannot be made or pushed, so the “Tag Repository With New Version Number” step turns red (the package itself was already published by then). The most common cause is a token that may not push. You’ll get:
 
 ```default
 remote: Permission to thorwhalen/sung.git denied to github-actions[bot].

@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-27T17:02:26Z",
+  "built_at": "2026-12-29T18:52:11Z",
   "package": {
     "name": "isee",
-    "version": "0.2.85",
+    "version": "0.2.86",
     "display_name": "isee",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4",
-    "short_commit": "fa89ace",
+    "commit": "a1be3cf06f9c75583a92801e6d67d48a09319e07",
+    "short_commit": "a1be3cf",
     "branch": "master",
     "tags": [
-      "0.2.85"
+      "0.2.86"
     ],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/isee",
-    "commit_url": "https://github.com/i2mint/isee/commit/fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4",
+    "commit_url": "https://github.com/i2mint/isee/commit/a1be3cf06f9c75583a92801e6d67d48a09319e07",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/isee",
-    "sha": "b5945897cec159bb5432b33b27d1ee524689a0e2",
+    "sha": "893b7624a7f00369b9f8ae793b730fc66c7c7837",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52141660851",
-    "run_url": "https://github.com/i2mint/isee/actions/runs/52141660851",
+    "run_id": "52589904478",
+    "run_url": "https://github.com/i2mint/isee/actions/runs/52589904478",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.32",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -58,15 +58,15 @@
   },
   "site": {
     "modules_documented": 8,
-    "objects_documented": 20
+    "objects_documented": 21
   },
   "pypi": {
     "checked": true,
-    "latest": "0.2.85",
+    "latest": "0.2.86",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/isee && cd isee\ngit checkout fa89ace213538b1d6ee3ee8d5e0002fa49b50ba4\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/isee && cd isee\ngit checkout a1be3cf06f9c75583a92801e6d67d48a09319e07\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
