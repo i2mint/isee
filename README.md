@@ -192,8 +192,7 @@ Try copying the pypi token again and ensure there's no newline in it.
 <a id="github-token-problems"></a>
 ## Github token problems (e.g. tagging)
 
-At the point of writing this, some jobs don't fail when there are (non-essential) errors.
-One hidden problem that you might get in when "Tag Repository With New Version Number" does a `Run isee tag-repo $VERSION`. You'll get:
+`isee tag-repo` fails when the tag cannot be made or pushed, so the "Tag Repository With New Version Number" step turns red (the package itself was already published by then). The most common cause is a token that may not push. You'll get:
 
 ```
 remote: Permission to thorwhalen/sung.git denied to github-actions[bot].

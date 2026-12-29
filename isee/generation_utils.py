@@ -11,6 +11,7 @@ CI uses.
 
 import os
 import re
+import subprocess
 from functools import partial
 from warnings import warn
 
@@ -48,7 +49,11 @@ def get_new_version(
         - str: The new bumped version.
         """
         # Get the latest commit message
-        commit_message = git("show-branch", "--no-name", "HEAD")
+        try:
+            commit_message = git("show-branch", "--no-name", "HEAD")
+        except subprocess.CalledProcessError as e:
+            warn(f"Could not read the last commit message ({e}); bumping the patch.")
+            commit_message = ""
         # Check if the commit message contains bump directives
         if re.search(r"\[bump major\]", commit_message):
             return semver.bump_major(latest)
