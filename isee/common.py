@@ -16,7 +16,10 @@ from wads.util import git as wads_git
 
 def git(*args, work_tree=".", git_dir=None):
     """
-    Execute a git command and return the output.
+    Execute a git command and return its output.
+
+    A command that fails raises ``subprocess.CalledProcessError``: a caller that can
+    do without the result catches it and says so.
 
     >>> git('status')  # doctest: +SKIP
     On branch master
@@ -25,16 +28,7 @@ def git(*args, work_tree=".", git_dir=None):
     nothing to commit, working tree clean
 
     """
-
-    try:
-        # return subprocess.check_output(['git'] + list(args)).decode().strip()  # OLD
-        return wads_git(" ".join(args), work_tree=work_tree, git_dir=git_dir)
-    except subprocess.CalledProcessError as e:
-        # Print the error message and return the output
-        print(f"Error executing git command: {e}")
-        print(f"Standard output: {e.output.decode().strip()}")
-        print(f"Exit code: {e.returncode}")
-        return e.output.decode().strip()
+    return wads_git(list(args), work_tree=work_tree, git_dir=git_dir)
 
 
 def get_env_var(key):
