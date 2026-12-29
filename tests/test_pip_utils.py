@@ -111,3 +111,40 @@ class TestMissingMetadata:
             resolve_install_requires(project_dir=str(tmp_path))
         with pytest.raises(RuntimeError, match="No dependency metadata found"):
             resolve_tests_require(project_dir=str(tmp_path))
+
+
+# --------------------------------------------------------------------------- #
+# Installing: a pip that fails is an error
+# --------------------------------------------------------------------------- #
+
+
+def test_install_requires_fails_when_pip_fails(tmp_path):
+    """An invalid requirement makes pip exit non-zero, offline and at once."""
+    import subprocess
+
+    from isee.pip_utils import install_requires
+
+    _write(
+        tmp_path,
+        "pyproject.toml",
+        dedent("""
+            [project]
+            name = "demo"
+            version = "0.0.1"
+            dependencies = ["not a valid requirement !!"]
+            """),
+    )
+    with pytest.raises(subprocess.CalledProcessError):
+        install_requires(project_dir=str(tmp_path))
+
+
+def test_importing_pip_utils_does_not_import_pip():
+    """pip runs as a process, so the package imports where pip is absent."""
+    import subprocess
+    import sys
+
+    probe = "import sys, isee.pip_utils; print('pip' in sys.modules)"
+    out = subprocess.run(
+        [sys.executable, "-c", probe], capture_output=True, text=True, check=True
+    )
+    assert out.stdout.strip() == "False"
