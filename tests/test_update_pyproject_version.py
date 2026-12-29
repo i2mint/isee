@@ -23,13 +23,11 @@ def test_double_quoted_version(tmp_path):
         version = "0.1.0"  # bumped by CI
         """,
     )
-    assert out == textwrap.dedent(
-        """\
+    assert out == textwrap.dedent("""\
         [project]
         name = "p"  # the name
         version = "1.2.3"  # bumped by CI
-        """
-    )
+        """)
 
 
 def test_single_quoted_version_does_not_touch_ruff(tmp_path):
